@@ -1,0 +1,149 @@
+.grade-note,.draft-stats {color:var(--muted);font-size:14px;line-height:1.65;margin:12px 0}
+.grade-note a,.measurements summary,.grade-page summary {color:var(--accent)}
+.grade-note strong {color:var(--ink);font-weight:550}
+.app-shell .eval-flag,.score-attention {color:#963b25}
+.check-pass {color:#28604b}
+.grade-sides {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.grade-sides > * {min-width:0;overflow-wrap:anywhere}
+.grade-sides article {padding:18px 16px;line-height:1.65;font-size:15px}
+.grade-sides article h3,.grade-evidence h4 {font-size:16px;font-weight:550;margin:0 0 8px}
+.grade-sides article h3 {font-size:17px}
+.grade-sides blockquote,.grade-evidence blockquote,.grade-review blockquote {margin:12px 0;border-left:2px solid var(--accent);padding-left:14px;color:var(--ink)}
+.grade-evidence {margin:10px 0 16px;font-size:14px;line-height:1.65}
+.grade-evidence>div+div {border-top:1px solid var(--line);margin-top:12px;padding-top:14px}
+.grade-evidence strong,.grade-sides article>b {font-size:13px;color:var(--muted);font-weight:550}
+.grade-actions,.grade-bar {display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin:16px 0}
+.grade-bar {justify-content:space-between;margin:18px 0 10px;padding:12px 0;border-block:1px solid var(--line);font-size:14px}
+.grade-bar .button {min-height:42px;padding:10px 18px}
+.grade-bar>span {flex:1 1 240px;overflow-wrap:anywhere}
+.grade-ranks .model-name {cursor:pointer;min-height:36px;gap:12px}
+.grade-ranks .model-name small {display:block;color:var(--muted);margin-top:4px}
+.grade-ranks .model-name input {width:17px;height:17px;min-height:0;flex-shrink:0;margin:0;cursor:pointer}
+.grade-ranks .model-name input:disabled {cursor:default}
+.app-shell .grade-ranks {font-size:14px}
+.app-shell .grade-ranks :is(th,td) {padding:9px 12px;vertical-align:middle}
+.app-shell .grade-ranks tbody th {font-weight:500;color:var(--ink)}
+.app-shell .grade-ranks tbody tr:has(input:checked) {background-color:#f5eff1}
+.score-line {display:block;margin:5px 0 0 auto;height:3px;width:100px;background:var(--line)}
+.score-line::before {content:'';display:block;width:var(--score);height:100%;background:var(--accent)}
+.grade-ranks .eval-evidence {max-width:min(900px,calc(100vw - 86px));white-space:normal;line-height:1.65}
+.grade-ranks .eval-evidence ul {padding-left:1.25em;margin:12px 0}
+.grade-page,.grade-start {font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+.grade-page h2,.grade-start h2 {font:italic 400 32px/1.25 'Playfair Display',Georgia,serif;letter-spacing:-.02em;margin:12px 0}
+.grade-page .field,.grade-start .field {font-size:14px;margin:18px 0;gap:8px}
+.grade-page .field :is(textarea,input,select),.grade-start select {font-size:16px;line-height:1.55;padding:12px;background:white;color:var(--ink);width:100%}
+.grade-start {border-top:2px solid var(--accent);padding:16px 0;margin:28px 0;max-width:760px}
+.grade-page .eval-tabs+.grade-start {border-top:0;margin-top:0;padding-top:0}
+.grade-page .grade-start select {padding-right:36px}
+.grade-brief {padding:8px 0}
+.grade-brief dl {margin:10px 0;font-size:15px}
+.grade-brief dl>div {padding:8px 0;display:grid;grid-template-columns:175px 1fr;gap:12px}
+.grade-brief dt {font-weight:550}
+.grade-brief dd {margin:0}
+.grade-brief ul {padding-left:18px}
+.blind-text,.custom-prompt,.grade-review pre {white-space:pre-wrap;overflow-wrap:anywhere}
+.grade-review pre {font:14px/1.6 Inter,sans-serif}
+.grade-read {margin:14px 0}
+.grade-read article {border-top:3px solid var(--accent);padding:18px 24px;background:white;display:flex;flex-direction:column}
+.grade-read h2 {font-size:26px;margin-top:0}
+.blind-text {font-size:17px;line-height:1.72;margin-bottom:24px}
+.draft-stats {margin:auto 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.blind-round form {margin-top:32px;border-top:1px solid var(--line);padding-top:12px}
+.criterion {display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,36%);gap:18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.criterion p {font-size:14px;color:var(--muted)}
+.picks {display:grid;grid-template-columns:repeat(4,1fr)}
+.picks button {min-height:44px;color:var(--accent);border:1px solid var(--line);background:white;font-size:14px;font-weight:500}
+.picks button+button {border-left:none}
+.picks button:hover {background:#f5eff1}
+.picks button[aria-pressed=true] {background:var(--accent);color:#fff}
+.grade-review {border-bottom:1px solid var(--line);padding:8px 14px}
+.grade-review summary,.grade-constraints summary,.grade-brief summary {font-size:15px}
+.grade-report .ratings-table {font-size:15px;white-space:normal;margin:16px 0;min-width:580px}
+.grade-report .ratings-table tbody tr:first-child {background:#f5eff1}
+.grade-report .ratings-table th {max-width:280px;overflow-wrap:anywhere}
+.grade-report h3 {margin:20px 0 10px}
+@media(max-width:1050px) {
+ .app-shell .header-inner {gap:18px}
+ .app-shell nav {gap:16px}
+ .score-toggle {gap:18px}
+ .quick-grade {align-items:start;flex-direction:column;gap:0}
+ .app-shell .heading-actions {flex-wrap:wrap}
+}
+@media(max-width:800px) {
+ .app-shell .page-heading {margin:24px 0 16px;gap:12px}
+ .app-shell .heading-actions {gap:18px}
+ .app-shell .heading-actions .button {min-height:44px}
+ .app-shell .comparison-access {gap:6px 14px}
+ .app-shell .sample-size {font-size:13px}
+ .app-shell .grade-sides,.criterion,.grade-brief dl>div {grid-template-columns:minmax(0,1fr);gap:12px}
+ .grade-brief dl>div {gap:2px}
+ .app-shell .eval-tabs {gap:16px}
+ .app-shell .eval-tabs button {font-size:13px}
+ .grade-read article,.grade-sides article {padding:14px}
+ .score-toggle {display:grid;grid-template-columns:1fr 1fr;text-align:left;padding:12px;gap:10px}
+ .score-link {grid-column:2;grid-row:1}
+ .quick-grade {font-size:13px}
+ .grade-grid {padding:10px 6px;font-size:13px;gap:6px;overflow-wrap:anywhere}
+ .grade-category summary span {gap:2px}
+ .grade-page h2 {font-size:26px}
+ .grade-page .field {margin:12px 0}
+ .grade-report .ratings-table {font-size:14px}
+ .grade-bar {gap:8px}
+ .grade-ranks .model-name {min-width:154px}
+ .app-shell .grade-ranks :is(th,td) {padding:8px 6px}
+ .grade-ranks .numeric {max-width:140px}
+ .app-shell nav {justify-content:space-between;gap:12px}
+ .app-shell .nav-item {font-size:12px}
+}
+@media(max-width:420px) {
+ .app-shell nav {gap:10px}
+ .app-shell .nav-item {font-size:11px;padding:0}
+ .app-shell .heading-actions .button {padding:9px 14px}
+ .app-shell .page-heading p {font-size:15px}
+ .grade-page .grade-sides {gap:0}
+ .quick-grade strong {font-size:14px}
+}
+.mobile-diff {display:none}
+@media(max-width:700px) {
+ .grade-report .preference-table,.app-shell .grade-ranks {display:block;width:100%;min-width:0}
+ :is(.preference-table,.grade-ranks) thead {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ :is(.preference-table,.grade-ranks) tbody {display:block;width:100%}
+ :is(.preference-table,.grade-ranks) tr {display:grid;border-bottom:1px solid var(--line);padding:10px 0}
+ .app-shell :is(.preference-table,.grade-ranks) tbody tr>:is(th,td) {border:0;white-space:normal;max-width:none;line-height:1.45}
+ .preference-table tr {grid-template-columns:repeat(6,minmax(0,1fr))}
+ .preference-table tbody th {grid-column:1/-1;text-align:left;padding:8px}
+ .grade-report .preference-table td.numeric {padding:6px 8px;display:flex;flex-direction:column;align-items:start;grid-column:span 2;font-weight:600;text-align:left}
+ .grade-report .preference-table td:nth-child(-n+3) {grid-column:span 3}
+ .preference-table td:before {content:attr(data-title);font-size:13px;font-weight:450;color:var(--muted)}
+ .grade-ranks tr {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center}
+ .grade-ranks tr>td[colspan] {grid-column:1/-1}
+ .grade-ranks td:nth-child(3) {grid-row:2;grid-column:1/-1}
+ .grade-ranks td:nth-child(4) {grid-row:3;grid-column:1}
+ .grade-ranks td:nth-child(5) {text-align:right}
+ .grade-ranks .mobile-diff {display:inline}
+ .grade-ranks td:nth-child(4).numeric {font-size:12px;text-align:left;color:var(--muted)}
+ .app-shell .grade-ranks .model-name {min-width:0;overflow-wrap:anywhere;gap:8px}
+ .grade-ranks .model-name img {flex-shrink:0}
+ .grade-ranks .score-line {max-width:100%}
+ .app-shell .grade-ranks tbody tr>td {padding:3px 6px}
+ .grade-ranks .eval-evidence {max-width:100%}
+ .grade-page .grade-read {gap:16px}
+ .app-shell .eval-controls {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+ .app-shell .eval-controls label {min-width:0}
+ .app-shell .eval-controls label:first-child {grid-column:1/-1}
+ .app-shell .eval-controls select {width:100%;min-width:0;max-width:100%}
+ .app-shell .sample-size {display:none}
+ .app-shell .comparison-access {gap:3px}
+ .app-shell .mobile-comparison-hint {margin-top:6px}
+}
+
+.prompt-actions {display:flex;align-items:center;gap:14px;margin:-12px 0 12px;font-size:14px}
+.paste-form .grade-constraints {margin-top:10px}
+.paste-form .field select {max-width:100%;min-width:0;padding-right:36px}
+.app-shell .message-heading {gap:6px;flex-wrap:wrap}
+.app-shell .message-heading span {font-variant-numeric:tabular-nums}
+@media(max-width:500px) {
+ .app-shell .message-heading {align-items:start;flex-direction:column;margin-bottom:12px}
+ .app-shell .grade-page .grade-actions {gap:12px}
+ .app-shell .grade-page .grade-actions .button {font-size:13px}
+}

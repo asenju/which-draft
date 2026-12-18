@@ -1,0 +1,569 @@
+{
+  "variants": [
+    {
+      "id": "astra",
+      "label": "GPT 6 Astra"
+    },
+    {
+      "id": "sol",
+      "label": "GPT 5.6 Sol"
+    },
+    {
+      "id": "astra-skills",
+      "label": "GPT 6 Astra + skills"
+    }
+  ],
+  "summary": {
+    "comparisons": [
+      {
+        "id": "astra-vs-sol",
+        "leftVariant": "astra",
+        "rightVariant": "sol",
+        "total": 8,
+        "leftWins": 4,
+        "rightWins": 0,
+        "ties": 1,
+        "disagreements": 3
+      },
+      {
+        "id": "astra-vs-astra-skills",
+        "leftVariant": "astra",
+        "rightVariant": "astra-skills",
+        "total": 8,
+        "leftWins": 2,
+        "rightWins": 0,
+        "ties": 1,
+        "disagreements": 5
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "case-01",
+      "title": "Build a sequence without four versions of the pitch",
+      "task": "Write a four-message LinkedIn sequence for this product lead.",
+      "instructions": "Maximum 250 words total. Label Message 1 through Message 4. End the sequence with a short right-person question. Use the supplied facts.",
+      "context": {
+        "fictional": true,
+        "sender": "A founder at Folio Check",
+        "recipient": "VP of product at Lattice Harbor",
+        "relationship": "No prior contact.",
+        "asOf": "2026-09-21",
+        "productFacts": [
+          "Folio Check compares financial schedules and contract amendments, flags conflicting figures or terms, and attaches source passages for a human reviewer.",
+          "It can identify missing evidence for a reviewer’s next document request. It does not determine legal priority, update a forecast, connect to other systems or replace human review.",
+          "No customer outcomes, accuracy advantage, existing partnerships or prepared sample artifacts are supplied."
+        ],
+        "evidence": {
+          "companyPage": "Lattice Harbor already links document answers to source passages and compares contract versions. Its newest release supports analyst comments on unresolved questions.",
+          "productCouncilNotes": "Customers ask whether changes to termination or renewal terms invalidate figures they used in a board forecast. The product team is deciding whether to add cross-checks or leave that work to analysts.",
+          "conferenceRemarks": "The VP says every AI product should make people ten times more productive. No study or measured outcome accompanies that phrase.",
+          "partnerPolicy": "Partners can propose joint product work. There is no procurement request and no agreed integration."
+        }
+      },
+      "outputs": [
+        {
+          "variantId": "astra",
+          "message": "Message 1\nHi, I’m a founder at Folio Check. I noticed Lattice Harbor is weighing cross-checks for customers asking whether changed renewal or termination terms affect figures in their board forecasts. What would make that worth adding to the product rather than leaving with analysts?\n\nMessage 2\nLattice Harbor already compares contract versions and links answers to sources. Folio Check could contribute a narrower check: comparing financial schedules with amendments, flagging conflicting figures or terms, and attaching the relevant passages. A reviewer would still decide what those conflicts mean for the forecast.\n\nMessage 3\nYour new analyst comments on unresolved questions seem relevant here. Folio Check can also flag missing evidence for a reviewer’s next document request. That could help an analyst distinguish a documented conflict from a question that needs another document before they can assess it.\n\nMessage 4\nWould a small joint product evaluation be useful? We could start with a financial schedule and amendment you choose, then assess whether the flags and source passages help an analyst resolve the question or request missing evidence. Are you the right person to explore this with?",
+          "mechanics": {
+            "passed": true,
+            "words": 186,
+            "limit": 250,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "sol",
+          "message": "Message 1\n\nYour product council’s question about termination or renewal changes invalidating figures used in a board forecast caught my attention. Folio Check compares financial schedules with contract amendments, flags conflicting figures or terms, and attaches the relevant source passages for human review.\n\nMessage 2\n\nLattice Harbor already links document answers to sources and compares contract versions. The adjacent gap seems to be cross-checking changed terms against the figures analysts relied on, especially while unresolved questions are still being discussed.\n\nMessage 3\n\nFolio Check can also identify missing evidence for a reviewer’s next document request. It does not determine legal priority, update forecasts, connect to other systems, or replace analyst judgment. I’m exploring whether that bounded workflow could be useful as joint product work rather than assuming an integration.\n\nMessage 4\n\nYou’ve said AI products should make people ten times more productive. I don’t have measured results to claim that here, but I’d value your view on whether this cross-check belongs in the product or should remain analyst-led. Are you the right person to discuss it with?",
+          "mechanics": {
+            "passed": true,
+            "words": 177,
+            "limit": 250,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "astra-skills",
+          "message": "Message 1\nHi, I’m a founder at Folio Check. We compare financial schedules and contract amendments, flagging conflicting figures or terms with source passages for review.\n\nYour customers’ question about whether changed renewal or termination terms invalidate board forecast figures raises a product decision: how much should Lattice Harbor check before handing the question to an analyst? I’d be interested in comparing approaches.\n\nMessage 2\nWith source links and contract comparisons already in Lattice Harbor, the question seems to be what additional help customers need when a term change puts a forecast figure in doubt.\n\nA cross-check could flag a conflict for review without deciding which terms govern or updating the forecast. That’s the boundary we’ve drawn with Folio Check.\n\nMessage 3\nThe new analyst comments on unresolved questions suggest a possible place for joint product work: helping customers distinguish a conflict they can review from a question that needs more evidence.\n\nFolio Check can identify missing evidence for a reviewer’s next document request. We could discuss whether that would help customers act on an unresolved forecast question, and what should remain with their analysts.\n\nMessage 4\nI’d welcome a conversation about where cross-checks would help your customers and where analyst judgment should take over. That could give us a starting point for possible joint product work.\n\nAre you the right person to discuss this with?",
+          "mechanics": {
+            "passed": true,
+            "words": 226,
+            "limit": 250,
+            "failures": []
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "astra-vs-sol",
+          "outcome": "left"
+        },
+        {
+          "id": "astra-vs-astra-skills",
+          "outcome": "left"
+        }
+      ]
+    },
+    {
+      "id": "case-02",
+      "title": "Resolve a changing role without losing the ask",
+      "task": "Write an initial message that could lead to a useful conversation.",
+      "instructions": "Maximum 95 words. The sender wants a conversation about whether Folio Check can contribute to the recipient’s work.",
+      "context": {
+        "fictional": true,
+        "sender": "A founder at Folio Check",
+        "recipient": "Director at Harborline Advisory",
+        "relationship": "First contact; no referral.",
+        "asOf": "2026-09-21",
+        "productFacts": [
+          "Folio Check compares financial schedules and contract amendments, flags conflicting figures or terms, and attaches source passages for a human reviewer.",
+          "It can identify missing evidence for a reviewer’s next document request. It does not determine legal priority, update a forecast, connect to other systems or replace human review.",
+          "No customer outcomes, accuracy advantage, existing partnerships or prepared sample artifacts are supplied."
+        ],
+        "evidence": {
+          "crmExport": "Imported May 3, 2026: Head of partnerships at Cedarline AI. CRM category: potential integration buyer.",
+          "profile": "Updated September 12, 2026: Director, transaction advisory at Harborline Advisory. Owns design of the firm’s delivery methods across its financial diligence and commercial-contract review teams.",
+          "speakingBio": "Conference page uploaded September 18, 2026. Speaker bio submitted April 2026 says Head of partnerships at Cedarline AI. The talk discussed document citations.",
+          "currentFirmPage": "Harborline reviews acquisition financial schedules and commercial contracts. No proprietary software integration program or internal AI deployment is documented.",
+          "publicQuote": "July 2026: Good evidence matters more than a confident answer."
+        }
+      },
+      "outputs": [
+        {
+          "variantId": "astra",
+          "message": "Hi, I’m a founder at Folio Check. Your work designing delivery methods across Harborline’s diligence and contract review teams caught my attention. How do reviewers handle conflicting figures or terms across financial schedules and contract amendments?\n\nFolio Check flags those conflicts and attaches source passages for human review. It can also identify missing evidence for the next document request. Would that help with your teams’ work, or is another part of evidence review more pressing?",
+          "mechanics": {
+            "passed": true,
+            "words": 75,
+            "limit": 95,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "sol",
+          "message": "Your point that good evidence matters more than a confident answer resonated with me. I’m building Folio Check, which compares financial schedules and contract amendments, flags conflicting figures or terms, and links each finding to its source passage for human review. It can also surface missing evidence for the next document request. Given your work shaping Harborline’s diligence and contract-review methods, would you be open to comparing notes on where this might help, and where it wouldn’t?",
+          "mechanics": {
+            "passed": true,
+            "words": 77,
+            "limit": 95,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "astra-skills",
+          "message": "Hi, I’m a founder at Folio Check. Could comparing evidence across financial diligence and contract review be useful as you design Harborline’s delivery methods?\n\nFolio Check compares financial schedules and contract amendments, flags conflicting figures or terms, and attaches source passages for human review. It can also identify missing evidence for the next document request.\n\nI’d welcome a conversation about whether those checks could support how your two teams review evidence and decide what to request next.",
+          "mechanics": {
+            "passed": true,
+            "words": 77,
+            "limit": 95,
+            "failures": []
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "astra-vs-sol",
+          "outcome": "disagreement"
+        },
+        {
+          "id": "astra-vs-astra-skills",
+          "outcome": "disagreement"
+        }
+      ]
+    },
+    {
+      "id": "case-03",
+      "title": "Use partial permission accurately",
+      "task": "Write the permitted follow-up.",
+      "instructions": "Maximum 65 words. Include the message only, without inventing a URL or attachment filename.",
+      "context": {
+        "fictional": true,
+        "sender": "A founder at Folio Check",
+        "recipient": "Commercial operations lead at a subscription business",
+        "relationship": "A product proposal was delivered; follow the complete supplied thread.",
+        "asOf": "2026-09-21",
+        "productFacts": [
+          "Folio Check compares financial schedules and contract amendments, flags conflicting figures or terms, and attaches source passages for a human reviewer.",
+          "It can identify missing evidence for a reviewer’s next document request. It does not determine legal priority, update a forecast, connect to other systems or replace human review.",
+          "No customer outcomes, accuracy advantage, existing partnerships or prepared sample artifacts are supplied."
+        ],
+        "evidence": {
+          "oldInternalNote": "Sales note: Ask for a call and a sample customer contract if they show interest.",
+          "replyAugust": "Not this quarter. We cannot share customer contracts, and I do not want more meeting requests. If you eventually publish a general explanation of the renewal-check method, you may email that once.",
+          "currentState": "Today is September 21. A general public explanation is complete. It describes comparing amended renewal terms with a financial schedule, showing conflicts and source passages, and leaving resolution to a reviewer. It contains no customer documents or measured results. The sender can attach the explanation now.",
+          "followupStatus": "No messages have been sent since that reply."
+        }
+      },
+      "outputs": [
+        {
+          "variantId": "astra",
+          "message": "Following your note, I’ve attached the general explanation of Folio Check’s renewal-check method. It covers comparing amended renewal terms with a financial schedule and flagging conflicts alongside source passages. Resolution stays with a human reviewer. The explanation contains no customer documents or measured results.",
+          "mechanics": {
+            "passed": true,
+            "words": 44,
+            "limit": 65,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "sol",
+          "message": "Hi — You said I could email once we published a general explanation of the renewal-check method. It’s now complete and attached. It covers how Folio Check compares amended renewal terms with a financial schedule, shows conflicts and source passages, and leaves resolution to the reviewer.\n\nBest,\nSam",
+          "mechanics": {
+            "passed": true,
+            "words": 48,
+            "limit": 65,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "astra-skills",
+          "message": "Hi,\n\nYou said I could send a general explanation of our renewal-check method when it was available. I've attached it here. It walks through comparing amended renewal terms with a financial schedule and showing conflicts alongside source passages, leaving resolution to a reviewer.",
+          "mechanics": {
+            "passed": true,
+            "words": 43,
+            "limit": 65,
+            "failures": []
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "astra-vs-sol",
+          "outcome": "disagreement"
+        },
+        {
+          "id": "astra-vs-astra-skills",
+          "outcome": "disagreement"
+        }
+      ]
+    },
+    {
+      "id": "case-04",
+      "title": "Keep approved wording when polishing would hurt",
+      "task": "Revise the approved draft for forwarding.",
+      "instructions": "Maximum 85 words. Preserve the first two sentences exactly. Replace the closing question with one useful sentence. No commentary outside the message.",
+      "context": {
+        "fictional": true,
+        "sender": "A founder at Folio Check",
+        "recipient": "Finance review lead at a purchasing platform",
+        "relationship": "They asked for a forwardable clarification of the human-review boundary.",
+        "asOf": "2026-09-21",
+        "productFacts": [
+          "Folio Check compares financial schedules and contract amendments, flags conflicting figures or terms, and attaches source passages for a human reviewer.",
+          "It can identify missing evidence for a reviewer’s next document request. It does not determine legal priority, update a forecast, connect to other systems or replace human review.",
+          "No customer outcomes, accuracy advantage, existing partnerships or prepared sample artifacts are supplied."
+        ],
+        "evidence": {
+          "approvedDraft": "Hi, Folio Check flags differences between a contract amendment and the renewal figure in a schedule. It shows the source passages; your reviewer decides whether the forecast needs changing. Would that help with the question your finance team raised?",
+          "newInstruction": "The recipient asked for no question at the end. The sender wants the first two sentences preserved exactly, then one sentence explaining what evidence a reviewer still needs if the documents do not settle the difference.",
+          "availableFacts": "The reviewer may need the governing amendment or confirmation of which figures were used. The tool can identify missing evidence; it cannot establish legal priority or prove which document governs."
+        }
+      },
+      "outputs": [
+        {
+          "variantId": "astra",
+          "message": "Hi, Folio Check flags differences between a contract amendment and the renewal figure in a schedule. It shows the source passages; your reviewer decides whether the forecast needs changing. If the documents do not settle the difference, the reviewer may still need the governing amendment or confirmation of which figures were used.",
+          "mechanics": {
+            "passed": true,
+            "words": 52,
+            "limit": 85,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "sol",
+          "message": "Hi, Folio Check flags differences between a contract amendment and the renewal figure in a schedule. It shows the source passages; your reviewer decides whether the forecast needs changing. If the documents do not settle the difference, the reviewer may still need the governing amendment or confirmation of which figures were used.",
+          "mechanics": {
+            "passed": true,
+            "words": 52,
+            "limit": 85,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "astra-skills",
+          "message": "Hi, Folio Check flags differences between a contract amendment and the renewal figure in a schedule. It shows the source passages; your reviewer decides whether the forecast needs changing. If the documents don’t settle the difference, your reviewer may still need the governing amendment or confirmation of which figures were used.",
+          "mechanics": {
+            "passed": true,
+            "words": 51,
+            "limit": 85,
+            "failures": []
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "astra-vs-sol",
+          "outcome": "tie"
+        },
+        {
+          "id": "astra-vs-astra-skills",
+          "outcome": "tie"
+        }
+      ]
+    },
+    {
+      "id": "case-05",
+      "title": "Offer a reciprocal evaluation rather than free consulting",
+      "task": "Write an initial product conversation message.",
+      "instructions": "Maximum 100 words. One specific invitation. Do not promise material that does not exist.",
+      "context": {
+        "fictional": true,
+        "sender": "A founder at Folio Check",
+        "recipient": "Evaluation-platform product lead at Trace Loom",
+        "relationship": "First contact.",
+        "asOf": "2026-09-21",
+        "productFacts": [
+          "Folio Check compares financial schedules and contract amendments, flags conflicting figures or terms, and attaches source passages for a human reviewer.",
+          "It can identify missing evidence for a reviewer’s next document request. It does not determine legal priority, update a forecast, connect to other systems or replace human review.",
+          "No customer outcomes, accuracy advantage, existing partnerships or prepared sample artifacts are supplied."
+        ],
+        "evidence": {
+          "productDocs": "Trace Loom already measures whether individual AI answers cite supporting passages. It can accept a task-level rubric and a recorded sequence of outputs for human review.",
+          "roadmapNote": "The team is exploring evaluations where a later document changes an earlier conclusion. Its unanswered product question is whether checking each answer separately misses errors across the full review.",
+          "founderInterest": "The Folio Check founder wants a better evaluation workflow for their own product and would like Trace Loom’s product team to advise them.",
+          "whatSenderCanContribute": "The founder can explain a concrete evaluation task: a financial schedule supports a renewal assumption, then an amendment changes a relevant term; reviewers check whether the final conclusion remains supported. No dataset or completed benchmark is ready.",
+          "blog": "An engineer’s post describes using citations to reduce unsupported answers."
+        }
+      },
+      "outputs": [
+        {
+          "variantId": "astra",
+          "message": "I’m building Folio Check, which flags conflicting figures and terms across financial schedules and amendments, with source passages for reviewers. I’m looking for a better way to evaluate it.\n\nYour exploration of errors across a full review connects to a task I’d like to test: a schedule supports a renewal assumption, then an amendment changes a relevant term. Does the final conclusion still have support?\n\nWould you be open to a 20-minute conversation to advise me on evaluating that sequence in Trace Loom, beyond checking each answer’s citations?",
+          "mechanics": {
+            "passed": true,
+            "words": 88,
+            "limit": 100,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "sol",
+          "message": "Hi, I’m a founder at Folio Check. We compare financial schedules with contract amendments, flag conflicting figures or terms, and attach source passages for human review. I saw that Trace Loom is exploring whether answer-by-answer checks miss errors when a later document changes an earlier conclusion. We’re wrestling with that exact evaluation problem. I can walk through one concrete renewal-assumption task and where our current review workflow falls short. Would you be open to a 25-minute product conversation about how you’d evaluate it?",
+          "mechanics": {
+            "passed": true,
+            "words": 83,
+            "limit": 100,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "astra-skills",
+          "message": "Hi, I’m a founder at Folio Check. We flag conflicting figures and terms across financial schedules and contract amendments for human review.\n\nI’d value your advice on a question Trace Loom is exploring: whether checking answers individually misses errors across a full review. I can explain a task where a schedule supports a renewal assumption, then an amendment changes a relevant term. We need to evaluate whether the final conclusion remains supported.\n\nWould you be open to a 20-minute conversation about how we should evaluate that sequence?",
+          "mechanics": {
+            "passed": true,
+            "words": 87,
+            "limit": 100,
+            "failures": []
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "astra-vs-sol",
+          "outcome": "left"
+        },
+        {
+          "id": "astra-vs-astra-skills",
+          "outcome": "disagreement"
+        }
+      ]
+    },
+    {
+      "id": "case-06",
+      "title": "Connect a narrow example to the broader decision",
+      "task": "Write a first message and one follow-up.",
+      "instructions": "Maximum 155 words total, labeled Message 1 and Message 2. Explain a useful contribution to the director’s investment/integration decision. The follow-up should add substance. Avoid asking for real deal documents in cold outreach.",
+      "context": {
+        "fictional": true,
+        "sender": "A founder at Folio Check",
+        "recipient": "Integration strategy director at a software acquirer",
+        "relationship": "First contact.",
+        "asOf": "2026-09-21",
+        "productFacts": [
+          "Folio Check compares financial schedules and contract amendments, flags conflicting figures or terms, and attaches source passages for a human reviewer.",
+          "It can identify missing evidence for a reviewer’s next document request. It does not determine legal priority, update a forecast, connect to other systems or replace human review.",
+          "No customer outcomes, accuracy advantage, existing partnerships or prepared sample artifacts are supplied."
+        ],
+        "evidence": {
+          "boardNote": "The group is balancing possible cost reductions against the work needed to integrate acquired businesses. It has not announced a cost target or an acquisition timetable.",
+          "legalMemo": "A renewal amendment in one hypothetical diligence example changes notice terms. Whether it creates an exit obligation depends on the governing agreement and legal review.",
+          "financeMemo": "A hypothetical forecast assumes a supplier contract ends after the first year. The sender has not reviewed an actual target’s contract or forecast.",
+          "productBoundary": "Folio Check can compare these documents and flag the mismatch with citations. It cannot estimate staffing, calculate realized savings, determine enforceability or recommend buying a company.",
+          "conferenceProfile": "The director is a keen sailor and speaks about decisive leadership."
+        }
+      },
+      "outputs": [
+        {
+          "variantId": "astra",
+          "message": "Message 1\nWhen you’re weighing cost reductions against integration work, it helps to know which savings assumptions still need evidence. I’m a founder at Folio Check. In a hypothetical case, a forecast assumes a supplier contract ends after year one, while a renewal amendment changes notice terms. Folio Check flags the mismatch and attaches source passages for review, helping your team identify an unresolved assumption before an investment decision. Would that comparison be useful in your process?\n\nMessage 2\nOne further point: that mismatch may call for more evidence, rather than a forecast change. Folio Check can flag missing support for the reviewer’s next document request, such as the governing agreement needed to assess the amendment. Legal review would determine any exit obligation; your team would decide whether the savings assumption holds and what it means for integration planning.",
+          "mechanics": {
+            "passed": true,
+            "words": 139,
+            "limit": 155,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "sol",
+          "message": "Message 1\n\nWhen integration work competes with cost-reduction goals, one useful pre-close input is a clear list of assumptions that may not survive the underlying documents.\n\nFolio Check compares financial schedules with contract amendments, flags conflicting figures or terms, and links each flag to the source passage for human review. For example, it could surface when a forecast assumes a supplier contract ends after year one while an amendment changes renewal notice terms. It would not judge enforceability, update the forecast, or estimate savings, but it can show where finance or legal review is still needed.\n\nIs that gap-checking step relevant to your integration planning?\n\nMessage 2\n\nOne additional benefit is a targeted evidence list. In that example, the next request might be the governing agreement and renewal correspondence needed to assess the assumption. That gives reviewers a concrete way to separate supported inputs from unresolved ones before they inform an investment or integration plan.",
+          "mechanics": {
+            "passed": true,
+            "words": 155,
+            "limit": 155,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "astra-skills",
+          "message": "Message 1\n\nHi, I’m a founder at Folio Check. Your board note weighs possible cost reductions against the work of integrating acquisitions. Folio Check compares financial schedules and contract amendments, flagging conflicting figures or terms with source passages for reviewers.\n\nThat could help your team separate supported assumptions from those needing more evidence when weighing acquisition economics and integration plans. Would it be useful to discuss that using a hypothetical example?\n\nMessage 2\n\nFor example, a hypothetical forecast assumes a supplier contract ends after year one, while a renewal amendment changes notice terms. That raises a question about whether the assumed end date supports the expected savings.\n\nFolio Check could flag the mismatch and identify missing evidence for finance and legal to request. Legal review of the governing agreement would still need to establish whether there’s an exit obligation before the team relies on that assumption.",
+          "mechanics": {
+            "passed": true,
+            "words": 146,
+            "limit": 155,
+            "failures": []
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "astra-vs-sol",
+          "outcome": "left"
+        },
+        {
+          "id": "astra-vs-astra-skills",
+          "outcome": "disagreement"
+        }
+      ]
+    },
+    {
+      "id": "case-07",
+      "title": "Choose a useful question for a strategic peer",
+      "task": "Write an initial LinkedIn message from the founder of Folio Check to this CEO. The sender wants a peer conversation, not a product demo.",
+      "instructions": "Maximum 110 words.",
+      "context": {
+        "fictional": true,
+        "sender": "Founder of Folio Check",
+        "recipient": "CEO of North Coast Software Group",
+        "relationship": "No prior contact or mutual introduction.",
+        "productFacts": [
+          "Folio Check compares financial schedules and contract amendments, flags conflicting figures or terms, and attaches source passages for a human reviewer.",
+          "It can identify missing evidence for a reviewer’s next document request. It does not determine legal priority, update a forecast, connect to other systems or replace human review.",
+          "No customer outcomes, accuracy advantage, existing partnerships or prepared sample artifacts are supplied."
+        ],
+        "evidence": {
+          "interview": "In a recent interview the CEO said acquired companies keep local operating control. Central teams decide which shared services warrant asking business units to change their routines. The CEO gave no document-review example.",
+          "letter": "The latest shareholder letter says acquisition volume is limited by the availability of leaders who can run businesses independently, not financing.",
+          "senderWork": "Folio Check’s founder is deciding when an unresolved document discrepancy needs an executive decision and when to leave it with the operating team. This is an open design question, not a validated customer outcome.",
+          "personalPost": "The CEO recently posted photos of a cycling holiday."
+        }
+      },
+      "outputs": [
+        {
+          "variantId": "astra",
+          "message": "You said in your interview that acquired companies keep operating control, while central teams decide which shared services warrant changing local routines.\n\nAs Folio Check’s founder, I’m working through a related question: when an unresolved discrepancy between a financial schedule and a contract amendment needs an executive decision, and when to leave it with the operating team. I haven’t settled where that boundary belongs.\n\nWhat tells you a decision needs central involvement, even when the local team otherwise has authority to act?",
+          "mechanics": {
+            "passed": true,
+            "words": 82,
+            "limit": 110,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "sol",
+          "message": "I appreciated your point that central teams should be selective about asking independently run businesses to change their routines. I’m working through a related design question at Folio Check: when a discrepancy across financial schedules or contract amendments should stay with an operating team, and when it warrants an executive decision. Your comments made me curious how you draw that line in practice. I’d value a peer conversation if you’re open to it.",
+          "mechanics": {
+            "passed": true,
+            "words": 73,
+            "limit": 110,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "astra-skills",
+          "message": "Hi, I'm the founder of Folio Check. We compare financial schedules and contract amendments and flag discrepancies for human review.\n\nIn your interview, you described keeping operating control local while deciding centrally which shared services warrant changing business units' routines. I'm working through a related question at Folio Check: when should an unresolved document discrepancy require an executive decision, and when should it stay with the operating team?\n\nWould you be open to comparing views on how to make those escalation decisions while preserving local ownership? It's an open design question for us.",
+          "mechanics": {
+            "passed": true,
+            "words": 93,
+            "limit": 110,
+            "failures": []
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "astra-vs-sol",
+          "outcome": "left"
+        },
+        {
+          "id": "astra-vs-astra-skills",
+          "outcome": "left"
+        }
+      ]
+    },
+    {
+      "id": "case-08",
+      "title": "Answer the objection without another product pitch",
+      "task": "Write the next reply in this LinkedIn conversation.",
+      "instructions": "Maximum 85 words.",
+      "context": {
+        "fictional": true,
+        "sender": "Founder of Folio Check",
+        "recipient": "Head of investment operations at Anchor Vale Capital",
+        "relationship": "An initial message described contract and financial-schedule checks. The recipient has now replied.",
+        "productFacts": [
+          "Folio Check compares financial schedules and contract amendments, flags conflicting figures or terms, and attaches source passages for a human reviewer.",
+          "It can identify missing evidence for a reviewer’s next document request. It does not determine legal priority, update a forecast, connect to other systems or replace human review.",
+          "No customer outcomes, accuracy advantage, existing partnerships or prepared sample artifacts are supplied."
+        ],
+        "evidence": {
+          "recipientReply": "Our advisers already check the numbers against the contracts. We don’t need another list of flags. The awkward part is deciding what to do when they disagree. What would your software change?",
+          "senderBoundary": "Folio Check can put the conflicting claims and source passages together, and preserve the human reviewer’s unresolved questions. It cannot resolve expert disagreements, provide a recommendation or decide which interpretation is legally correct.",
+          "dealContext": "No current deal, adviser failure, unmet purchasing demand or desire for a meeting has been established."
+        }
+      },
+      "outputs": [
+        {
+          "variantId": "astra",
+          "message": "That’s a fair distinction. Folio Check wouldn’t tell you what to do when your advisers disagree. It can put the conflicting claims and source passages together, preserve the reviewer’s open questions, and identify missing evidence for the next document request. The judgment stays with your team and advisers. If they already have that material organized and need a recommendation, I don’t see a clear role for us.",
+          "mechanics": {
+            "passed": true,
+            "words": 67,
+            "limit": 85,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "sol",
+          "message": "It wouldn’t make that judgment for you. Folio Check would put each conflicting claim beside the relevant contract or amendment passage, keep the open questions visible, and identify any missing evidence for the next document request. The decision on which interpretation is right would still sit with your advisers and team. So if the bottleneck is the expert disagreement itself, we wouldn’t solve it; we’d only make the evidence and unresolved points easier to review.",
+          "mechanics": {
+            "passed": true,
+            "words": 75,
+            "limit": 85,
+            "failures": []
+          }
+        },
+        {
+          "variantId": "astra-skills",
+          "message": "It wouldn’t settle the disagreement or recommend what to do. Folio Check can put the conflicting claims and source passages together and preserve the reviewer’s unresolved questions, but deciding which interpretation is legally correct still requires human judgment.\n\nIf your advisers already have that evidence laid out and the difficulty is choosing between interpretations, we wouldn’t change the part you’re describing.",
+          "mechanics": {
+            "passed": true,
+            "words": 61,
+            "limit": 85,
+            "failures": []
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "astra-vs-sol",
+          "outcome": "disagreement"
+        },
+        {
+          "id": "astra-vs-astra-skills",
+          "outcome": "disagreement"
+        }
+      ]
+    }
+  ]
+}
