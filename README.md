@@ -1,8 +1,13 @@
 # Which Draft
 
+[![Tests](https://github.com/asenju/which-draft/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/asenju/which-draft/actions/workflows/tests.yml)
+
 Compare two pieces of writing without seeing who wrote them. Pick the one you would use, explain your choice, then reveal the names. Compare two models or give the same model different instructions.
 
-![Which Draft hiding the authors of two responses to a fictional writing brief](docs/preview.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/preview.png">
+  <img src="docs/demo.gif" alt="Which Draft compares two library signs, records a vote for Draft A and reveals the authors.">
+</picture>
 
 ## Run locally
 
