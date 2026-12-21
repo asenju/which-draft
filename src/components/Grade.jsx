@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { ArrowRight, Download } from 'lucide-react';
-import { benchmarkPrompt, benchmarkRounds, criteria, makeRound, mechanics, resultsFor } from '../grading.js';
+import { benchmarkRounds, criteria, makeRound, mechanics, resultsFor } from '../grading.js';
 import data from '../examples.json';
 import Facts from './Facts.jsx';
 import Generate from './Generate.jsx';
 import Tabs from './Tabs.jsx';
+import { samples } from '../samples.js';
 
 const labels = ['A', 'B'];
 const emptyForm = { names:['',''], drafts:['',''], prompt:'', limit:'', required:'', forbidden:'' };
@@ -115,14 +116,14 @@ function Inputs({form,setForm,onStart,previous,onReturn}) {
   }}>
     <p>Use the same prompt for both models. Remove signatures or labels that give the writer away.</p>
     <details onToggle={e=>setChoosing(e.currentTarget.open)} className="grade-constraints">
-      <summary>Use a prompt from the eight saved tasks</summary>
+      <summary>Use one of the {samples.length} sample briefs</summary>
       {choosing && <label className="field">Test prompt
         <select value="" disabled={!!form.prompt.trim()} onChange={event=>{
-          const task=data.cases.find(c=>c.id===event.target.value);
-          if(task){setForm({...form,prompt:benchmarkPrompt(task),limit:String(task.outputs[0].mechanics.limit)});setStatus('Prompt and word limit loaded.');}
+          const task=samples.find(item=>item.id===event.target.value);
+          if(task){setForm({...form,prompt:task.prompt,limit:String(task.limit)});setStatus('Prompt and word limit loaded.');}
         }}>
           <option value="">Choose a task</option>
-          {data.cases.map((task,i)=><option key={task.id} value={task.id}>{i+1}. {task.title}</option>)}
+          {samples.map((task,i)=><option key={task.id} value={task.id}>{i+1}. {task.title}</option>)}
         </select>
         {form.prompt.trim() && <small>Clear the shared prompt to choose another task.</small>}
       </label>}

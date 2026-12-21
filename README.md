@@ -22,9 +22,9 @@ Open [Which Draft](http://127.0.0.1:4317). The server listens on the local machi
 
 ## Play a quick game
 
-<img src="docs/game.png" alt="A round of Most and least. Three anonymous drafts sit side by side, and Draft B is marked Most.">
+<img src="docs/game.png" alt="A round of Most and least. Three anonymous drafts sit side by side. Draft B is marked Most, Draft C is marked Least, and the Next comparison button is ready.">
 
-Choose one of three games. The time estimates are for the eight sample tasks.
+Choose one of three games. The time estimates are for the eight saved tasks.
 
 | Game | What you do | Best for |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ Choose one of three games. The time estimates are for the eight sample tasks.
 | **Duel** | See two drafts at a time. Tap the one you like more. About 21 minutes. | Close calls and sets with two writers |
 | **Keep or cut** | See one draft at a time. Keep it or cut it. About 11 minutes. | Checking if any draft is good enough |
 
-Use the arrow keys or number keys to pick, `T` for the same and `Z` to undo. On a phone, tap. You can stop and resume, because games save in your browser.
+Pick, then select **Next comparison**. Until then you can change your mind, and **Back** returns to the last round. On a keyboard, use the arrow or number keys to pick, `T` for the same, `Enter` for next and `Z` to go back. You can stop and resume, because games save in your browser.
 
 To judge your own writing, select **Load your own drafts** and choose a JSON file. **File format** on the same screen shows an example. You can also build a set with **Generate drafts**.
 
@@ -45,13 +45,13 @@ To judge your own writing, select **Load your own drafts** and choose a JSON fil
 - **Bias checks.** The results show how often you picked the first or the longer draft, how often you agreed with the AI graders, and which votes were too fast to have been read.
 - **Identical drafts tie.** If two writers produced the same text, you see it once.
 
-The eight sample tasks can only confirm a sweep. With three writers, 20 tasks can confirm a 16 to 4 split.
+The eight saved tasks can only confirm a sweep. With three writers, the 20 sample briefs can confirm a 16 to 4 split.
 
 ## Other ways to compare
 
 - **Detailed ballot** to judge saved responses to fictional sales scenarios. Choose a comparison, then select **Begin blind test**. You can read the same facts both writers received.
 - **Paste your drafts** to compare your own work without an API key. Enter distinct labels and a shared prompt. You can set a maximum word count and check for exact phrases. Remove signatures that give the writer away.
-- **Generate drafts** to try your own providers. Choose a provider for each side, enter your own API key, and select **List available models** or type a model ID. Each side can have separate writing instructions. Select **Generate and shuffle** to make two requests. Add briefs or setups to build a set of up to 30 tasks and four writers for the quick game. If a request fails, generating again only requests the missing drafts. Provider charges may apply.
+- **Generate drafts** to try your own providers. Choose a provider for each side, enter your own API key, and select **List available models** or type a model ID. Each side can have separate writing instructions. Select **Generate and shuffle** to make two requests. Add briefs or setups to build a set for the quick game, with up to four writers. **Use the 20 sample briefs** adds the eight saved tasks and 12 more fictional sales situations. Every setup writes all 20, so three setups make 60 requests. If a request fails, generating again only requests the missing drafts. Provider charges may apply.
 
 ## Read a detailed ballot
 

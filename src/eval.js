@@ -23,10 +23,20 @@ export function exampleSet(data) {
   };
 }
 
+// The 8 saved tasks plus the briefs that have no drafts yet. Every brief gets the same product facts.
+export function sampleBriefs(data, extra) {
+  const { productFacts } = data.cases[0].context;
+  return [
+    ...data.cases.map(item => ({ ...item, limit: item.outputs[0].mechanics.limit })),
+    ...extra.map(item => { const { evidence, ...rest } = item.context; return { ...item, context: { ...rest, productFacts, evidence } }; }),
+  ].map(({ id, title, task, instructions, context, limit }) => ({ id, title, task, instructions, context, limit, prompt: benchmarkPrompt({ task, instructions, context }) }));
+}
+
 export function makeSet(name, labels, items, id = crypto.randomUUID()) {
   const writers = labels.map((label, i) => ({ id: 'w' + (i + 1), label }));
   return { id, name, writers, tasks: items.map((item, i) => ({
     id: 't' + (i + 1), title: item.title || item.prompt.trim().split('\n')[0].slice(0, 120), prompt: item.prompt,
+    ...(item.context && { instructions: item.instructions, context: item.context }),
     drafts: Object.fromEntries(writers.map((writer, j) => [writer.id, item.drafts[j]])),
   })) };
 }

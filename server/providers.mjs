@@ -19,11 +19,12 @@ export function preparePrompt(payload = {}) {
   const { prompt, format, words, skills } = payload && typeof payload === 'object' ? payload : {};
   if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 50000) throw new ApiError('Enter a brief between 1 and 50,000 characters.');
   if (!['Essay opening', 'Email', 'Short story', 'Product copy', 'Custom'].includes(format)) throw new ApiError('Choose a writing format.');
-  if (![100, 250, 500, 1000].includes(words)) throw new ApiError('Choose a supported target length.');
+  // Zero means the brief sets its own length.
+  if (![0, 100, 250, 500, 1000].includes(words)) throw new ApiError('Choose a supported target length.');
   if (!Array.isArray(skills) || skills.length > 12 || skills.some(s => !s || typeof s !== 'object' || typeof s.name !== 'string' || s.name.length > 100 || typeof s.instructions !== 'string' || !s.instructions.trim() || s.instructions.length > 50000)) throw new ApiError('Check the selected skill instructions (maximum 12 skills, 50,000 characters each).');
   const base = 'Complete the writing brief. Return only the requested writing in Markdown, without commentary about your process. Do not fabricate factual claims; keep invented examples clearly fictional. Follow the brief when it conflicts with stylistic preferences.';
   const system = [base, ...skills.map((s, i) => `Writing skill ${i + 1}: ${s.name}\n${s.instructions}`)].join('\n\n');
-  const input = `${prompt.trim()}\n\nFormat: ${format}. Target length: approximately ${words} words.`;
+  const input = `${prompt.trim()}\n\nFormat: ${format}.${words ? ` Target length: approximately ${words} words.` : ''}`;
   return { system, input };
 }
 

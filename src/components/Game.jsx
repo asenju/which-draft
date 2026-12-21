@@ -91,50 +91,47 @@ function DraftText({ text, marks }) {
 }
 
 function Play({ set, run, onSave, onReveal, onLeave }) {
-  const [best, setBest] = useState(null);
+  const [choice, setChoice] = useState({});
   const [why, setWhy] = useState([]);
-  const [leaving, setLeaving] = useState(null);
   const [stopping, setStopping] = useState(false);
   const started = useRef(performance.now());
-  const timer = useRef();
   const position = run.votes.length, total = run.rounds.length, round = run.rounds[position];
-  useEffect(() => () => clearTimeout(timer.current), []);
   const task = round && set.tasks.find(item => item.id === round.task);
   const cards = useMemo(() => task ? round.cards.map(key => cardsFor(set, task).find(card => card.key === key)) : [], [set, task, round]);
   const marks = useMemo(() => cards.length === 2 ? differences(cards[0].text, cards[1].text) : null, [cards]);
 
-  function go(votes) {
-    clearTimeout(timer.current);
+  const single = cards.length === 1, many = cards.length > 2;
+  const ready = Boolean('like' in choice || choice.tie || (choice.best && choice.worst));
+  function go(votes, last) {
     onSave({ ...run, votes, updatedAt: new Date().toISOString() });
-    setBest(null); setWhy([]); setLeaving(null); setStopping(false);
-    started.current = performance.now();
+    const { ms, at, why: said = [], ...before } = last || {};
+    setChoice(before); setWhy(said); setStopping(false);
+    started.current = performance.now() - (ms || 0);
     top();
   }
-  function commit(vote) {
-    if (leaving) return;
-    const full = { ...vote, ...(vote.best && why.length && { why }), ms: Math.round(performance.now() - started.current), at: new Date().toISOString() };
-    setLeaving(full);
-    timer.current = setTimeout(() => go([...run.votes, full]), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
+  function next() {
+    if (!round || !ready) return;
+    go([...run.votes, { ...choice, ...(choice.best && why.length && { why }), ms: Math.round(performance.now() - started.current), at: new Date().toISOString() }]);
   }
+  // Going back restores the earlier pick so it can be changed or kept.
+  const back = () => { if (position) go(run.votes.slice(0, -1), run.votes[position - 1]); };
   function pick(index) {
     const key = cards[index]?.key;
-    if (!key || leaving) return;
-    if (cards.length === 1) return;
-    if (cards.length === 2) return commit({ best: key, worst: cards[1 - index].key });
-    if (best === key) return setBest(null);
-    if (best) return commit({ best, worst: key });
-    setBest(key);
+    if (!key || single) return;
+    const { best, worst } = choice;
+    if (!many) return setChoice({ best: key, worst: cards[1 - index].key });
+    setChoice(key === best ? { worst } : key === worst ? { best } : best ? { best, worst: key } : { best: key, worst });
   }
-  const undo = () => { if (position && !leaving) go(run.votes.slice(0, -1)); };
 
   const keys = useRef();
   keys.current = event => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || event.target.closest?.('input,textarea,select')) return;
     const key = event.key.toLowerCase();
-    const act = key === 'z' ? undo : !round ? null
-      : cards.length === 1 ? { arrowleft: () => commit({ like: false }), arrowright: () => commit({ like: true }) }[key]
-      : key === 't' ? () => commit({ tie: true })
-      : cards.length === 2 && key === 'arrowleft' ? () => pick(0) : cards.length === 2 && key === 'arrowright' ? () => pick(1)
+    const act = key === 'z' ? back : !round ? null
+      : key === 'enter' ? (ready && !event.target.closest?.('button,summary,a') ? next : null)
+      : single ? { arrowleft: () => setChoice({ like: false }), arrowright: () => setChoice({ like: true }) }[key]
+      : key === 't' ? () => setChoice({ tie: true })
+      : !many && key === 'arrowleft' ? () => pick(0) : !many && key === 'arrowright' ? () => pick(1)
       : '1234'.includes(key) ? () => pick(Number(key) - 1) : 'abcd'.includes(key) ? () => pick('abcd'.indexOf(key)) : null;
     if (act) { event.preventDefault(); act(); }
   };
@@ -147,7 +144,7 @@ function Play({ set, run, onSave, onReveal, onLeave }) {
   const bar = <div className="game-top">
     <span role="status">{round ? 'Round ' + (position + 1) + ' of ' + total : 'All ' + total + ' rounds done'}</span>
     <div className="progress" aria-hidden="true"><i style={{ width: position / total * 100 + '%' }}/></div>
-    <button className="text-button" disabled={!position} onClick={undo}><Undo2 size={14}/> Undo</button>
+    <button className="text-button" disabled={!position} onClick={back}><Undo2 size={14}/> Back</button>
     {round && <button className="text-button" aria-expanded={stopping} onClick={() => setStopping(!stopping)}>Stop</button>}
   </div>;
   if (!round) return <section className="game-play">{bar}<div className="game-done">
@@ -156,13 +153,9 @@ function Play({ set, run, onSave, onReveal, onLeave }) {
     <button className="button primary" autoFocus onClick={onReveal}>Reveal the writers <ArrowRight size={16}/></button>
   </div></section>;
 
-  const state = key => {
-    const vote = leaving || { best };
-    return 'like' in vote ? (vote.like ? 'more' : 'less') : vote.tie ? '' : key === vote.best ? 'more' : key === vote.worst ? 'less' : '';
-  };
-  const single = cards.length === 1, many = cards.length > 2;
+  const state = key => 'like' in choice ? (choice.like ? 'more' : 'less') : key === choice.best ? 'more' : key === choice.worst ? 'less' : '';
   const tags = { more: single ? 'Keep' : many ? 'Most' : 'More', less: single ? 'Cut' : many ? 'Least' : 'Less' };
-  const ask = single ? 'Would you use this?' : !many ? 'Which do you like more?' : best ? 'Which do you like least?' : 'Which do you like most?';
+  const ask = ready ? 'Change your pick or go to the next one.' : single ? 'Would you use this?' : !many ? 'Which do you like more?' : choice.best ? 'Now tap the one you like least.' : 'Tap the one you like most.';
   return <section className="game-play">
     {bar}
     {stopping && <div className="game-resume"><div><span>You did {position} of {total} rounds. Revealing the writers ends this game.</span>
@@ -172,19 +165,20 @@ function Play({ set, run, onSave, onReveal, onLeave }) {
       <details key={position}><summary>{task.context ? 'Facts the writers had' : 'Full prompt'}</summary>{task.context ? <div className="grade-brief"><Facts value={task.context}/></div> : <p className="custom-prompt">{task.prompt}</p>}</details>
       {marks && <p>These two are almost the same. The words that differ are marked.</p>}
     </div>
-    <div className={'game-cards of-' + cards.length + (leaving ? ' leaving' : '')} key={'cards' + position}>{cards.map((card, i) => <article key={card.key} className={state(card.key)}
+    <div className={'game-cards of-' + cards.length } key={'cards' + position}>{cards.map((card, i) => <article key={card.key} className={state(card.key)}
       onClick={() => { if (!String(window.getSelection())) pick(i); }}>
       <h3>{single ? 'Draft' : 'Draft ' + letters[i]}{state(card.key) && <b>{tags[state(card.key)]}</b>}</h3>
       <div className="blind-text"><DraftText text={card.text} marks={marks?.[i]}/></div>
     </article>)}</div>
     <div className="vote-bar"><div>
-      {!single && <div className="why" role="group" aria-label="Why, if you want to say"><span>Why?</span>{reasons.map(reason => <button key={reason} aria-pressed={why.includes(reason)}
+      {choice.best && <div className="why" role="group" aria-label="Why, if you want to say"><span>Why?</span>{reasons.map(reason => <button key={reason} aria-pressed={why.includes(reason)}
         onClick={() => setWhy(why.includes(reason) ? why.filter(item => item !== reason) : [...why, reason])}>{reason}</button>)}</div>}
-      <p>{ask}</p>
+      <p aria-live="polite">{ask}</p>
       <div className="votes">{single ? <>
-        <button onClick={() => commit({ like: false })}>Cut <kbd>←</kbd></button><button onClick={() => commit({ like: true })}>Keep <kbd>→</kbd></button>
-      </> : <>{cards.map((card, i) => <button key={i} aria-pressed={best === card.key} onClick={() => pick(i)}>{letters[i]} <kbd>{many ? i + 1 : '←→'[i]}</kbd></button>)}
-        <button className="tie" onClick={() => commit({ tie: true })}>Same <kbd>T</kbd></button></>}</div>
+        <button aria-pressed={choice.like === false} onClick={() => setChoice({ like: false })}>Cut <kbd>←</kbd></button><button aria-pressed={choice.like === true} onClick={() => setChoice({ like: true })}>Keep <kbd>→</kbd></button>
+      </> : <>{cards.map((card, i) => <button key={i} className={many ? state(card.key) : ''} aria-pressed={many ? Boolean(state(card.key)) : choice.best === card.key} onClick={() => pick(i)}>{letters[i]}{many && state(card.key) ? <small>{tags[state(card.key)]}</small> : <kbd>{many ? i + 1 : '←→'[i]}</kbd>}</button>)}
+        <button className="tie" aria-pressed={Boolean(choice.tie)} onClick={() => setChoice({ tie: true })}>Same <kbd>T</kbd></button></>}</div>
+      <button className="button primary next" disabled={!ready} onClick={next}>{position + 1 === total ? 'Finish' : single ? 'Next draft' : 'Next comparison'} <ArrowRight size={16}/></button>
     </div></div>
   </section>;
 }

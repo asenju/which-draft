@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { makeSet } from '../eval.js';
 import { makeRound } from '../grading.js';
+import { samples } from '../samples.js';
 
 const providers = { openai: 'OpenAI', openrouter: 'OpenRouter', google: 'Google Gemini', anthropic: 'Anthropic' };
 
@@ -60,6 +61,7 @@ const newSide = provider => ({ provider, apiKey: '', model: '', instructions: ''
 export default function Generate({ onStart, onSet }) {
   const [sides, setSides] = useState(() => ['openai','openrouter'].map(newSide));
   const [briefs, setBriefs] = useState(['']);
+  const [withSamples, setWithSamples] = useState(false);
   const [words, setWords] = useState(250);
   const [format, setFormat] = useState('Custom');
   const [pending, setPending] = useState(null);
@@ -68,18 +70,22 @@ export default function Generate({ onStart, onSet }) {
   // Finished drafts stay here while the form is open, so a retry only pays for the ones that failed.
   const cache = useRef(new Map());
   useEffect(() => () => pending?.abort(), [pending]);
-  const total = briefs.length * sides.length;
+  const typed = briefs.filter(brief => brief.trim() || !withSamples).map(prompt => ({ prompt, words, format }));
+  // Sample briefs state their own word limits, so they skip the shared target length and format.
+  const tasks = withSamples ? [...typed, ...samples.map(item => ({ ...item, title: item.task, words: 0, format: 'Custom' }))] : typed;
+  const ready = tasks.every(task => task.prompt.trim());
+  const total = tasks.length * sides.length;
 
   async function run(event) {
     event.preventDefault();
-    if (pending || briefs.some(brief => !brief.trim())) return;
-    if (new Set(briefs.map(brief => brief.trim())).size < briefs.length) return setError('Two briefs are the same. Change or remove one.');
+    if (pending || !ready) return;
+    if (new Set(tasks.map(task => task.prompt.trim())).size < tasks.length) return setError('Two briefs are the same. Change or remove one.');
     const controller = new AbortController();
     setPending(controller);
     setError('');
-    const jobs = briefs.flatMap(prompt => sides.map((side, i) => {
+    const jobs = tasks.flatMap(({ prompt, words, format }) => sides.map((side, i) => {
       const model = side.model.trim();
-      return { prompt, side, model, key: JSON.stringify([i, side.provider, model, side.instructions, prompt, words, format]) };
+      return { prompt, words, format, side, model, key: JSON.stringify([i, side.provider, model, side.instructions, prompt, words, format]) };
     }));
     try {
       const problems = [];
@@ -89,7 +95,7 @@ export default function Generate({ onStart, onSet }) {
         for (let job = queue.shift(); job && !controller.signal.aborted; job = queue.shift()) {
           const { provider, apiKey, instructions } = job.side;
           try {
-            const output = await request('generate', { provider, apiKey, model: job.model, prompt: job.prompt, words, format,
+            const output = await request('generate', { provider, apiKey, model: job.model, prompt: job.prompt, words: job.words, format: job.format,
               skills: instructions.trim() ? [{name: 'Style', instructions}] : [] }, controller.signal);
             if (output.incomplete) throw new Error('One draft was cut short. Try a shorter brief.');
             cache.current.set(job.key, output.text);
@@ -105,7 +111,7 @@ export default function Generate({ onStart, onSet }) {
       const labels = names.map((name, i) => names.indexOf(name) === names.lastIndexOf(name) ? name : name + ' · Setup ' + (i+1));
       if (total > 2) {
         onSet(makeSet('Generated ' + new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }), labels,
-          briefs.map((prompt, i) => ({ prompt, drafts: outputs.slice(i * sides.length, (i+1) * sides.length) }))));
+          tasks.map((task, i) => ({ ...task, drafts: outputs.slice(i * sides.length, (i+1) * sides.length) }))));
         return;
       }
       if (outputs[0].trim() === outputs[1].trim()) {
@@ -113,7 +119,7 @@ export default function Generate({ onStart, onSet }) {
         throw new Error('The two drafts are identical. Try different instructions.');
       }
       onStart([makeRound({
-        generated: true, prompt: briefs[0], words, format, instructionsBySide: sides.map(s => s.instructions), labels, drafts: outputs
+        generated: true, prompt: tasks[0].prompt, words, format, instructionsBySide: sides.map(s => s.instructions), labels, drafts: outputs
       })]);
     } catch (err) {
       if (!controller.signal.aborted) setError(err.message);
@@ -124,10 +130,15 @@ export default function Generate({ onStart, onSet }) {
     <p>Compare models or give the same model different instructions. Add several briefs to build a set you can play as a game. Your local server forwards each request to its selected provider. Providers may charge for requests.</p>
     <p className="grade-note">Listing models sends your key to that provider. Generating also sends the brief and instructions. Keys stay in this form until you leave it.</p>
     <fieldset disabled={!!pending}>
-      {briefs.map((brief, i) => <div key={i}><label className="field">{briefs.length > 1 ? 'Writing brief ' + (i+1) : 'Shared writing brief'}<textarea required value={brief} rows="4" maxLength={50000}
+      {briefs.map((brief, i) => <div key={i}><label className="field">{briefs.length > 1 ? 'Writing brief ' + (i+1) : 'Shared writing brief'}<textarea required={!withSamples} value={brief} rows="4" maxLength={50000}
         onChange={e=>setBriefs(briefs.map((old, j) => i===j ? e.target.value : old))} /></label>
         {briefs.length > 1 && <button type="button" className="text-button" onClick={()=>setBriefs(briefs.filter((_, j) => i!==j))}>Remove brief {i+1}</button>}</div>)}
-      {briefs.length < 30 && <div className="grade-actions"><button type="button" className="button" onClick={()=>setBriefs([...briefs, ''])}>Add a brief</button></div>}
+      <div className="grade-actions">
+        {briefs.length < 30 && <button type="button" className="button" onClick={()=>setBriefs([...briefs, ''])}>Add a brief</button>}
+        <button type="button" className="button" aria-pressed={withSamples} onClick={()=>setWithSamples(!withSamples)}>{withSamples ? 'Remove the ' : 'Use the '}{samples.length} sample briefs</button>
+      </div>
+      {withSamples && <details className="grade-review" open><summary>{samples.length} sample briefs added. Each one sets its own length.</summary>
+        <ol>{samples.map(item => <li key={item.id}>{item.title} ({item.limit} words)</li>)}</ol></details>}
       <div className="grade-sides">
         <label className="field">Format<select value={format} onChange={e=>setFormat(e.target.value)}>
           {['Custom','Email','Product copy','Essay opening','Short story'].map(f=><option key={f}>{f}</option>)}
@@ -144,7 +155,7 @@ export default function Generate({ onStart, onSet }) {
       {sides.length > 2 && <button type="button" className="text-button" disabled={!!pending} onClick={()=>setSides(sides.slice(0, -1))}>Remove setup {sides.length}</button>}
     </div>
     {error && <p role="alert">{error}</p>}
-    <button type="submit" className="button primary" disabled={!!pending || briefs.some(brief=>!brief.trim()) || sides.some(s=>!s.model.trim() || !s.apiKey.trim())}>
+    <button type="submit" className="button primary" disabled={!!pending || !ready || sides.some(s=>!s.model.trim() || !s.apiKey.trim())}>
       {pending ? 'Writing ' + finished + ' of ' + total + '…' : total > 2 ? 'Generate ' + total + ' drafts' : 'Generate and shuffle'} <ArrowRight size={16}/>
     </button>
   </form>;

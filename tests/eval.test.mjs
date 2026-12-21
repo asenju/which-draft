@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../src/examples.json' with { type: 'json' };
-import { buildRounds, cardsFor, differences, evaluate, exampleSet, holm, makeSet, pairResults, readSet, runReport, setFile, signTest, startRun, tasksNeeded, wilson, winsNeeded } from '../src/eval.js';
+import extra from '../src/briefs.json' with { type: 'json' };
+import { preparePrompt } from '../server/providers.mjs';
+import { buildRounds, cardsFor, differences, evaluate, exampleSet, holm, makeSet, pairResults, readSet, runReport, sampleBriefs, setFile, signTest, startRun, tasksNeeded, wilson, winsNeeded } from '../src/eval.js';
 import { localStore, merge } from '../src/store.js';
 
 const examples = exampleSet(data);
@@ -108,6 +110,23 @@ test('sets survive a save and load, and bad files explain the problem', () => {
   for (const [file, message] of bad) assert.throws(() => readSet(typeof file === 'string' ? file : JSON.stringify(file)), message);
   const report = runReport(examples, play(examples, 'most', ['astra', 'sol', 'astra-skills']));
   assert.ok(report.votes.every(item => item.shown.includes(item.best)));
+});
+
+test('the 20 sample briefs are complete, share product facts and keep their own word limits', () => {
+  const briefs = sampleBriefs(data, extra);
+  assert.equal(briefs.length, 20);
+  for (const key of ['id', 'title', 'prompt']) assert.equal(new Set(briefs.map(item => item[key])).size, 20);
+  for (const { id, instructions, context, limit, prompt } of briefs) {
+    assert.ok(instructions.startsWith('Maximum ' + limit + ' words'), id);
+    assert.deepEqual(Object.keys(context).filter(key => key !== 'asOf'), ['fictional', 'sender', 'recipient', 'relationship', 'productFacts', 'evidence'], id);
+    assert.deepEqual(context.productFacts, briefs[0].context.productFacts, id);
+    const { input } = preparePrompt({ prompt, format: 'Custom', words: 0, skills: [] });
+    assert.ok(input.startsWith(prompt) && !input.includes('Target length'), id);
+  }
+  assert.match(preparePrompt({ prompt: 'x', format: 'Email', words: 100, skills: [] }).input, /approximately 100 words/);
+  const set = makeSet('Twenty', ['A', 'B', 'C'], briefs.map(item => ({ ...item, drafts: ['a', 'b', 'c'] })));
+  assert.deepEqual(set.tasks[8].context, briefs[8].context);
+  assert.equal(winsNeeded(set.tasks.length, 3), 16);
 });
 
 test('near-identical drafts get their differing words marked', () => {
