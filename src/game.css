@@ -126,3 +126,13 @@ body:has(.vote-bar) main {padding-bottom:0}
 }
 @media(max-width:580px) {.game-play {min-height:calc(100dvh - 81px)}}
 @media(prefers-reduced-motion:reduce) {.game-play * {transition:none!important}}
+
+.game-task .to {color:var(--ink,inherit)}
+.game-task blockquote {margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--accent);background:#fff;font-size:15px;line-height:1.5}
+.game-go.quick {margin:22px 0 14px}
+.game-go.quick .button {min-height:52px;padding:0 26px;font-size:17px}
+.more-ways {margin-top:28px;border-top:1px solid var(--line);padding-top:6px}
+.more-ways>summary {color:var(--accent);padding:10px 0;cursor:pointer}
+.more-ways>.game-home {padding-top:8px}
+.game-results .tally {font-size:20px}
+.votes button,.game-cards article,.next {-webkit-tap-highlight-color:transparent}

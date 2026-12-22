@@ -75,4 +75,4 @@ npm start
 
 Tests use simulated provider responses. The production server serves the compiled app on the same local port.
 
-`npm run build:page` writes the quick game to `dist-page/index.html`, a single file that needs no server. Published as a Claude artifact with the `db` and `user` capabilities, it saves games to that artifact.
+`npm run build:page` writes the quick game to `dist-page/index.html`, a single file that needs no server. Add a draft set to play it first: `npm run build:page -- my-set.json`. Published as a Claude artifact with the `db` and `user` capabilities, it saves games to that artifact.

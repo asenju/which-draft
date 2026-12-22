@@ -57,13 +57,14 @@ export function readSet(text) {
     const missing = labels.find(label => typeof drafts[label] !== 'string' || !drafts[label].trim());
     if (missing) throw new Error(where + ' has no draft from ' + missing + '.');
     if ([task.prompt, ...Object.values(drafts)].some(value => value.length > LIMITS.text)) throw new Error(where + ' has a text over 50,000 characters.');
-    return { title: typeof task.title === 'string' ? task.title : '', prompt: task.prompt, drafts: labels.map(label => drafts[label]) };
+    const known = task.context && typeof task.context === 'object' && !Array.isArray(task.context) && { context: task.context, instructions: typeof task.instructions === 'string' ? task.instructions : '' };
+    return { title: typeof task.title === 'string' ? task.title : '', prompt: task.prompt, ...known, drafts: labels.map(label => drafts[label]) };
   });
   return makeSet(typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 100) : 'My drafts', labels, items);
 }
 
 export const setFile = set => ({ name: set.name, tasks: set.tasks.map(task => ({
-  title: task.title, prompt: task.prompt, drafts: Object.fromEntries(set.writers.map(({ id, label }) => [label, task.drafts[id]])),
+  title: task.title, prompt: task.prompt, ...(task.context && { instructions: task.instructions, context: task.context }), drafts: Object.fromEntries(set.writers.map(({ id, label }) => [label, task.drafts[id]])),
 })) });
 
 // Writers who produced the same text share one card, so nobody is asked to choose between identical drafts.

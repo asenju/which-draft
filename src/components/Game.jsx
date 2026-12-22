@@ -26,7 +26,27 @@ const blurbs = {
   keep: () => 'See one draft at a time. Keep it or cut it. This shows if any draft is good enough.',
 };
 
-function Home({ tabs, sets, setId, setSetId, mode, setMode, runs, onStart, onOpen, onLoad, onClear, saved, canSave }) {
+// The one-button start screen for a page that already has its drafts.
+function Quick({ set, runs, onStart, onOpen, saved, children }) {
+  const mode = set.writers.length > 2 ? 'most' : 'duel';
+  const { rounds, repeats, minutes } = useMemo(() => minutesFor(set, mode), [set, mode]);
+  const mine = runs.filter(run => run.setId === set.id && run.mode === mode);
+  const open = mine.find(run => !run.finishedAt && run.votes.length), done = mine.find(run => run.finishedAt);
+  return <section className="game-home">
+    <h1>Which do you like more?</h1>
+    <p>{mode === 'duel' ? 'Read two messages. Tap the one you like more.' : 'Read the messages. Tap the one you like most, then the one you like least.'} Then tap <strong>Next comparison</strong>. At the end you see who wrote them.</p>
+    <div className="game-go quick">
+      {open ? <button className="button primary" onClick={() => onOpen(open)}>Continue at {open.votes.length + 1} of {open.rounds.length} <ArrowRight size={16}/></button>
+        : <button className="button primary" onClick={() => onStart(set, mode)}>{done ? 'Play again' : 'Start'} <ArrowRight size={16}/></button>}
+      {done && !open && <button className="button" onClick={() => onOpen(done)}>See your result</button>}
+    </div>
+    <p className="grade-note">{rounds - repeats} comparisons, about {minutes} minutes.{repeats > 0 && ' ' + repeats + ' come back near the end to check that you pick the same way twice.'} You can stop and continue later.</p>
+    {!saved && <p role="alert">This browser is not saving your picks. Finish in one go and keep the page open.</p>}
+    <details className="more-ways"><summary>More options</summary>{children}</details>
+  </section>;
+}
+
+function Home({ tabs, nested, sets, setId, setSetId, mode, setMode, runs, onStart, onOpen, onLoad, onClear, saved, canSave }) {
   const [error, setError] = useState('');
   const [clearing, setClearing] = useState(false);
   const set = sets.find(item => item.id === setId) || sets[0];
@@ -35,7 +55,7 @@ function Home({ tabs, sets, setId, setSetId, mode, setMode, runs, onStart, onOpe
   const sizes = useMemo(() => Object.fromEntries(modes.map(id => [id, minutesFor(set, id)])), [set]);
   const wins = winsNeeded(set.tasks.length, pairCount(set));
   const games = runs.filter(run => sets.some(item => item.id === run.setId));
-  const open = games.filter(run => !run.finishedAt), done = games.filter(run => run.finishedAt);
+  const open = games.filter(run => !run.finishedAt && run.votes.length), done = games.filter(run => run.finishedAt);
   async function load(event) {
     const [file] = event.target.files;
     event.target.value = '';
@@ -43,8 +63,8 @@ function Home({ tabs, sets, setId, setSetId, mode, setMode, runs, onStart, onOpe
     try { setError(''); onLoad(readSet(await file.text())); } catch (problem) { setError(problem.message); }
   }
   return <section className="game-home">
-    <h1>Which do you like more?</h1>
-    <p>Read fast and go with your gut. You see who wrote what after the last round.</p>
+    {!nested && <><h1>Which do you like more?</h1>
+    <p>Read fast and go with your gut. You see who wrote what after the last round.</p></>}
     {tabs}
     {open.length > 0 && <div className="game-resume">{open.slice(0, 3).map(run => <div key={run.id}>
       <span>{gameNames[run.mode]}, {sets.find(item => item.id === run.setId).name}. You did {run.votes.length} of {run.rounds.length} rounds.</span>
@@ -74,7 +94,7 @@ function Home({ tabs, sets, setId, setSetId, mode, setMode, runs, onStart, onOpe
       </div>
       <details><summary>File format</summary><pre className="format">{'{\n  "name": "Launch emails",\n  "tasks": [\n    {\n      "title": "Announce the launch",\n      "prompt": "The brief every writer got",\n      "drafts": {\n        "Writer one": "Text",\n        "Writer two": "Text"\n      }\n    }\n  ]\n}'}</pre><p className="grade-note">Use 2 to 4 writers and the same writers in every task.</p></details>
       {error && <p role="alert">{error}</p>}
-      {!saved && <p role="alert">This browser is not saving your games. Finish and copy your results before you close the page.</p>}
+      {!saved && !nested && <p role="alert">This browser is not saving your games. Finish and copy your results before you close the page.</p>}
     </div>
     {done.length > 0 && <div className="game-past"><h2>Past games</h2><ul>{done.map(run => <li key={run.id}><button className="text-button" onClick={() => onOpen(run)}>
       {gameNames[run.mode]}, {sets.find(item => item.id === run.setId).name}</button> <span>{new Date(run.finishedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span></li>)}</ul></div>}
@@ -98,6 +118,7 @@ function Play({ set, run, onSave, onReveal, onLeave }) {
   const position = run.votes.length, total = run.rounds.length, round = run.rounds[position];
   const task = round && set.tasks.find(item => item.id === round.task);
   const cards = useMemo(() => task ? round.cards.map(key => cardsFor(set, task).find(card => card.key === key)) : [], [set, task, round]);
+  const reply = task?.context?.evidence?.recipientReply ?? task?.context?.evidence?.questions;
   const marks = useMemo(() => cards.length === 2 ? differences(cards[0].text, cards[1].text) : null, [cards]);
 
   const single = cards.length === 1, many = cards.length > 2;
@@ -161,6 +182,8 @@ function Play({ set, run, onSave, onReveal, onLeave }) {
     {stopping && <div className="game-resume"><div><span>You did {position} of {total} rounds. Revealing the writers ends this game.</span>
       <button className="button" disabled={!position} onClick={onReveal}>Reveal now</button><button className="button" onClick={onLeave}>Save for later</button><button className="text-button" onClick={() => setStopping(false)}>Keep going</button></div></div>}
     <div className="game-task"><h2>{task.title}</h2>
+      {task.context?.recipient && <p className="to"><strong>To:</strong> {task.context.recipient}. {task.context.relationship}</p>}
+      {reply && <blockquote><strong>They wrote:</strong> {reply}</blockquote>}
       {task.instructions && <p>{task.instructions}</p>}
       <details key={position}><summary>{task.context ? 'Facts the writers had' : 'Full prompt'}</summary>{task.context ? <div className="grade-brief"><Facts value={task.context}/></div> : <p className="custom-prompt">{task.prompt}</p>}</details>
       {marks && <p>These two are almost the same. The words that differ are marked.</p>}
@@ -183,7 +206,7 @@ function Play({ set, run, onSave, onReveal, onLeave }) {
   </section>;
 }
 
-export default function Game({ tabs, examples, store, newSet, canSave = true, startOn = null, onView }) {
+export default function Game({ tabs, examples, extra, store, newSet, quick = false, canSave = true, startOn = null, onView }) {
   const [saved, setSaved] = useState({ runs: [], sets: [] });
   const [storing, setStoring] = useState(true);
   const [runId, setRunId] = useState(startOn);
@@ -200,7 +223,7 @@ export default function Game({ tabs, examples, store, newSet, canSave = true, st
 
   useEffect(() => { onView?.(runId); }, [runId, onView]);
 
-  const sets = [examples, ...saved.sets];
+  const sets = extra ? [examples, extra, ...saved.sets] : [examples, ...saved.sets];
   const run = saved.runs.find(item => item.id === runId);
   const set = run && sets.find(item => item.id === run.setId);
   const open = item => { setRunId(item?.id ?? null); top(); };
@@ -208,9 +231,10 @@ export default function Game({ tabs, examples, store, newSet, canSave = true, st
     const next = startRun(from, kind);
     saveRun(next); open(next);
   }
-  if (!run || !set) return <Home {...{ tabs, sets, setId, setSetId, mode, setMode, runs: saved.runs, canSave, saved: storing }} onStart={start} onOpen={open} onLoad={addSet}
+  const home = <Home {...{ tabs, nested: quick, sets, setId, setSetId, mode, setMode, runs: saved.runs, canSave, saved: storing }} onStart={start} onOpen={open} onLoad={addSet}
     onClear={() => { store.clear(); setSaved({ runs: [], sets: [] }); setSetId(examples.id); }}/>;
-  if (run.finishedAt) return <Results set={set} run={run} canSave={canSave} onHome={() => open(null)}/>;
+  if (!run || !set) return quick ? <Quick set={examples} runs={saved.runs} saved={storing} onStart={start} onOpen={open}>{home}</Quick> : home;
+  if (run.finishedAt) return <Results set={set} run={run} quick={quick} canSave={canSave} onHome={() => open(null)}/>;
   return <Play key={run.id} set={set} run={run} onSave={saveRun} onLeave={() => open(null)} onReveal={() => {
     const now = new Date().toISOString();
     saveRun({ ...run, finishedAt: now, updatedAt: now }); top();

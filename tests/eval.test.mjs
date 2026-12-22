@@ -127,6 +127,8 @@ test('the 20 sample briefs are complete, share product facts and keep their own 
   const set = makeSet('Twenty', ['A', 'B', 'C'], briefs.map(item => ({ ...item, drafts: ['a', 'b', 'c'] })));
   assert.deepEqual(set.tasks[8].context, briefs[8].context);
   assert.equal(winsNeeded(set.tasks.length, 3), 16);
+  const again = readSet(JSON.stringify(setFile(set)));
+  assert.deepEqual([again.tasks[8].context, again.tasks[8].instructions], [briefs[8].context, briefs[8].instructions]);
 });
 
 test('near-identical drafts get their differing words marked', () => {

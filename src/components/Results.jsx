@@ -33,7 +33,7 @@ function Checks({ checks, set }) {
   return <dl className="checks">{rows.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}</dl>;
 }
 
-export default function Results({ set, run, onHome, canSave }) {
+export default function Results({ set, run, onHome, canSave, quick }) {
   const { status, ranking, pairs, checks, why, rounds, tasks } = useMemo(() => evaluate(set, run), [set, run]);
   const [copied, setCopied] = useState('');
   const keep = run.mode === 'keep';
@@ -41,22 +41,26 @@ export default function Results({ set, run, onHome, canSave }) {
   const heading = { clear: leader + ' is your favorite.', leads: leader + ' leads so far.', even: 'No favorite yet.', empty: 'No matchups to score.' }[status];
   const lead = {
     clear: 'It beat every other writer by more than chance would explain.',
-    leads: 'The lead is too small to rule out chance. The matchups below show how many tasks would settle each one.',
+    leads: 'The lead is too small to rule out chance. The head to head shows how many tasks would settle it.',
     even: 'The top writers are level on these tasks.', empty: 'Play more rounds to compare the writers.',
   }[status];
   const copy = async () => {
     try { await navigator.clipboard.writeText(JSON.stringify(runReport(set, run), null, 2)); setCopied('Results copied.'); }
     catch { setCopied('Your browser blocked the copy.'); }
   };
+  const duel = !keep && pairs.length === 1 ? pairs[0] : null, ahead = duel && duel.wins[1] > duel.wins[0] ? 1 : 0;
+  const score = duel && `You picked ${duel.labels[ahead]} ${times(duel.wins[ahead])} and ${duel.labels[1 - ahead]} ${times(duel.wins[1 - ahead])}.${duel.ties ? ' ' + (duel.ties === 1 ? '1 was the same.' : duel.ties + ' were the same.') : ''}`;
   return <section className="game-results">
     <h1>{heading}</h1>
-    <p>{lead} You judged {rounds} rounds across {tasks} of {set.tasks.length} tasks in {gameNames[run.mode]}.</p>
+    {quick && score && <p className="tally">{score}</p>}
+    <p>{lead}{!quick && ` You judged ${rounds} rounds across ${tasks} of ${set.tasks.length} tasks in ${gameNames[run.mode]}.`}</p>
     <div className="grade-actions">
       <button className="button primary" onClick={onHome}>Play again</button>
       {canSave && <button className="button" onClick={() => saveFile('whichdraft-grades.json', runReport(set, run))}><Download size={16}/> Download results</button>}
       <button className="button" onClick={copy}><Copy size={16}/> Copy results</button><span role="status">{copied}</span>
     </div>
 
+    <details className="more-ways" open={!quick}><summary>How sure is this?</summary>
     <h2>{keep ? 'Share of drafts you kept' : 'Share of matchups won'}</h2>
     <p className="grade-note">The dot is your score. The line is the 95% range it could fall in with more tasks like these. {keep ? '' : 'A tie counts as half a win.'}</p>
     <div className="ranking">{ranking.map(row => <div className="rank" key={row.id}>
@@ -77,6 +81,8 @@ export default function Results({ set, run, onHome, canSave }) {
     <Checks checks={checks} set={set}/>
 
     {why.length > 0 && <><h2>Why you picked them</h2><dl className="checks">{why.map(item => <div key={item.id}><dt>{item.label}</dt><dd>{item.counts.map(([reason, n]) => reason + ' (' + n + ')').join(', ')}</dd></div>)}</dl></>}
+
+    </details>
 
     <h2>Every round</h2>
     {run.votes.map((vote, i) => {
