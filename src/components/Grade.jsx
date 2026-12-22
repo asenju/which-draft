@@ -1,20 +1,15 @@
 import { useState } from 'react';
 import { ArrowRight, Download } from 'lucide-react';
-import { benchmarkPrompt, benchmarkRounds, criteria, makeRound, mechanics, resultsFor } from '../grading.js';
+import { benchmarkRounds, criteria, makeRound, mechanics, resultsFor } from '../grading.js';
 import data from '../examples.json';
+import Facts from './Facts.jsx';
 import Generate from './Generate.jsx';
+import Tabs from './Tabs.jsx';
+import { samples } from '../samples.js';
 
 const labels = ['A', 'B'];
 const emptyForm = { names:['',''], drafts:['',''], prompt:'', limit:'', required:'', forbidden:'' };
 const picks = [['A','A'],['tie','Tie'],['B','B'],['neither','Neither']];
-const pretty = key => key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./, c=>c.toUpperCase());
-
-function Facts({ value }) {
-  if (Array.isArray(value)) return <ul>{value.map((item,i)=><li key={i}><Facts value={item}/></li>)}</ul>;
-  if (value && typeof value === 'object') return <dl>{Object.entries(value).filter(([key])=>key!=='fictional').map(([key,entry])=>
-    <div key={key}><dt>{pretty(key)}</dt><dd><Facts value={entry}/></dd></div>)}</dl>;
-  return String(value ?? '');
-}
 
 function DraftStats({text, rules, check}) {
   const stats = mechanics(text, rules);
@@ -121,14 +116,14 @@ function Inputs({form,setForm,onStart,previous,onReturn}) {
   }}>
     <p>Use the same prompt for both models. Remove signatures or labels that give the writer away.</p>
     <details onToggle={e=>setChoosing(e.currentTarget.open)} className="grade-constraints">
-      <summary>Use a prompt from the eight saved tasks</summary>
+      <summary>Use one of the {samples.length} sample briefs</summary>
       {choosing && <label className="field">Test prompt
         <select value="" disabled={!!form.prompt.trim()} onChange={event=>{
-          const task=data.cases.find(c=>c.id===event.target.value);
-          if(task){setForm({...form,prompt:benchmarkPrompt(task),limit:String(task.outputs[0].mechanics.limit)});setStatus('Prompt and word limit loaded.');}
+          const task=samples.find(item=>item.id===event.target.value);
+          if(task){setForm({...form,prompt:task.prompt,limit:String(task.limit)});setStatus('Prompt and word limit loaded.');}
         }}>
           <option value="">Choose a task</option>
-          {data.cases.map((task,i)=><option key={task.id} value={task.id}>{i+1}. {task.title}</option>)}
+          {samples.map((task,i)=><option key={task.id} value={task.id}>{i+1}. {task.title}</option>)}
         </select>
         {form.prompt.trim() && <small>Clear the shared prompt to choose another task.</small>}
       </label>}
@@ -156,7 +151,7 @@ function Inputs({form,setForm,onStart,previous,onReturn}) {
   </form>;
 }
 
-export default function Grade({ mode, setMode }) {
+export default function Grade({ mode, setMode, onSet }) {
   const [rounds,setRounds]=useState([]);
   const [previous,setPrevious]=useState([]);
   const [position,setPosition]=useState(0);
@@ -183,12 +178,8 @@ export default function Grade({ mode, setMode }) {
       <Ballot key={position} round={rounds[position]} position={position} size={rounds.length} onBack={item=>move(item,-1)} onSave={item=>move(item,1)}
         onExit={()=>rounds[0].id||rounds[0].generated?setExiting(true):start([])}/>
     </> : <>
-      {!previous.length && <div className="eval-tabs" aria-label="Test type">
-        <button aria-pressed={mode==='benchmark'} onClick={()=>setMode('benchmark')}>Try eight examples</button>
-        <button aria-pressed={mode==='paste'} onClick={()=>setMode('paste')}>Paste your drafts</button>
-        <button aria-pressed={mode==='generate'} onClick={()=>setMode('generate')}>Generate drafts</button>
-      </div>}
-      {mode==='generate' ? <Generate onStart={start}/> : mode==='paste' || previous.length ? <Inputs form={form} setForm={setForm} onStart={start} previous={!!previous.length}
+      {!previous.length && <Tabs mode={mode} setMode={setMode}/>}
+      {mode==='generate' ? <Generate onStart={start} onSet={onSet}/> : mode==='paste' || previous.length ? <Inputs form={form} setForm={setForm} onStart={start} previous={!!previous.length}
         onReturn={()=>{setPosition(previous.length);setRounds(previous);setPrevious([]);scroll();}}/> :
         <div className="grade-start">
           <h2>Which draft would you send?</h2>
@@ -201,7 +192,7 @@ export default function Grade({ mode, setMode }) {
           <button className="button primary" onClick={()=>start(benchmarkRounds(data,pair))}>Begin blind test <ArrowRight size={16}/></button>
           <p className="grade-note">Draft order is randomized independently for each task. You’ll see the model names, your choices and the AI graders’ combined verdict after the last round.</p>
         </div>}
-      <p className="grade-note">Grading runs in this tab. Reloading clears your inputs and scores.</p>
+      <p className="grade-note">Grading runs in this tab. Reloading clears your inputs and scores.{mode==='generate' && ' Sets with more than two drafts open in the quick game, which saves them in this browser.'}</p>
     </>}
   </div>;
 }

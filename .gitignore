@@ -5,6 +5,7 @@
 .wrangler/
 node_modules/
 dist/
+dist-page/
 coverage/
 *.log
 *.pem
@@ -12,5 +13,6 @@ coverage/
 *.zip
 .DS_Store
 whichdraft-grades*.json
+which-draft-set*.json
 playwright-report/
 test-results/
