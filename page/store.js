@@ -7,6 +7,8 @@ export function pageStore(claude = window.claude) {
   const pending = new Map();
   let db = null, me = null, busy = false;
   const mine = { runs: [], sets: [] };
+  // Loaded drafts can be private, so sets go in the part of the database that only this person can read.
+  const place = path => path.startsWith('sets/') ? 'data/users/' + me + '/lists/' + path : path;
 
   const connected = (async () => {
     if (!claude?.use) return;
@@ -21,7 +23,7 @@ export function pageStore(claude = window.claude) {
     while (pending.size) {
       const [path, data] = pending.entries().next().value;
       pending.delete(path);
-      try { await (data ? db.doc(path).set({ ...data, by: me }) : db.doc(path).delete()); } catch { /* The browser copy remains. */ }
+      try { await (data ? db.doc(place(path)).set({ ...data, by: me }) : db.doc(place(path)).delete()); } catch { /* The browser copy remains. */ }
     }
     busy = false;
   }
@@ -40,10 +42,9 @@ export function pageStore(claude = window.claude) {
           mine.runs = rows(snap).filter(run => Array.isArray(run?.rounds) && Array.isArray(run?.votes));
           listener({ runs: mine.runs, sets: [] });
         }, () => {}));
-        stops.push(db.collection('sets').onSnapshot(snap => {
-          const sets = rows(snap).filter(set => Array.isArray(set?.tasks) && Array.isArray(set?.writers));
-          mine.sets = sets.filter(set => set.by === me);
-          listener({ runs: [], sets });
+        stops.push(db.collection('data/users/' + me + '/lists/sets').onSnapshot(snap => {
+          mine.sets = rows(snap).filter(set => Array.isArray(set?.tasks) && Array.isArray(set?.writers));
+          listener({ runs: [], sets: mine.sets });
         }, () => {}));
       });
       return () => { open = false; stops.forEach(stop => stop()); };

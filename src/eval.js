@@ -167,7 +167,7 @@ export function tasksNeeded(wins, losses, ties, pairs = 1) {
 }
 
 const rank = (vote, key) => 'like' in vote ? Number(vote.like) : vote.tie ? 0 : key === vote.best ? 1 : key === vote.worst ? -1 : 0;
-const sameCall = (a, b) => 'like' in a ? a.like === b.like : Boolean(a.tie) === Boolean(b.tie) && a.best === b.best;
+const sameCall = (a, b) => 'like' in a ? a.like === b.like : Boolean(a.tie) === Boolean(b.tie) && a.best === b.best && a.worst === b.worst;
 
 // One result per pair of writers per task: 1 when a won, -1 when b won, 0 for a tie. The task is the unit of evidence.
 export function pairResults(set, run) {

@@ -5,6 +5,7 @@ import extra from '../src/briefs.json' with { type: 'json' };
 import { preparePrompt } from '../server/providers.mjs';
 import { buildRounds, cardsFor, differences, evaluate, exampleSet, holm, makeSet, pairResults, readSet, runReport, sampleBriefs, setFile, signTest, startRun, tasksNeeded, wilson, winsNeeded } from '../src/eval.js';
 import { localStore, merge } from '../src/store.js';
+import { pageStore } from '../page/store.js';
 
 const examples = exampleSet(data);
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-6, actual + ' is not ' + expected);
@@ -146,4 +147,47 @@ test('saved games survive a reload, and blocked storage is reported', () => {
   assert.deepEqual(seen.runs, [{ id: 'r', updatedAt: '1' }]);
   assert.equal(localStore({ getItem: () => null, setItem() { throw new Error('full'); } }).saveRun({ id: 'r' }), false);
   assert.deepEqual(merge([{ id: 'r', updatedAt: '2' }], [{ id: 'r', updatedAt: '1' }]), [{ id: 'r', updatedAt: '2' }]);
+});
+
+test('a repeated round counts as the same call only when the least pick matches too', () => {
+  const set = small(8), run = play(set, 'most', ['w1', 'w2', 'w3']);
+  const changed = { ...run, votes: run.votes.map((item, i) => run.rounds[i].repeat === undefined ? item : { best: 'w1', worst: 'w2' }) };
+  assert.equal(evaluate(set, changed).checks.repeats.same, 0);
+});
+
+test('two tabs keep each other\'s games, and deleting in one tab clears both', () => {
+  const memory = new Map();
+  let full = false;
+  const storage = { getItem: key => memory.get(key) ?? null, setItem: (key, value) => { if (full) throw new Error('full'); memory.set(key, value); } };
+  const saved = () => JSON.parse(memory.get('which-draft')).runs.map(run => run.id).sort();
+  const one = localStore(storage), two = localStore(storage);
+  one.saveRun({ id: 'a', updatedAt: '1' }); two.saveRun({ id: 'b', updatedAt: '2' });
+  assert.deepEqual(saved(), ['a', 'b']);
+  one.clear(); two.saveRun({ id: 'c', updatedAt: '3' });
+  assert.deepEqual(saved(), ['c']);
+  full = true;
+  assert.equal(one.saveRun({ id: 'd', updatedAt: '4' }), false);
+  full = false;
+  one.saveRun({ id: 'e', updatedAt: '5' });
+  assert.deepEqual(saved(), ['c', 'd', 'e']);
+});
+
+test('drafts loaded on a published page are stored where only their owner can read them', async () => {
+  const docs = new Map(), wait = () => new Promise(resolve => setTimeout(resolve, 5));
+  const query = (path, keep = () => true) => ({
+    where: (key, _, value) => query(path, doc => doc[key] === value),
+    onSnapshot(listener) { listener({ docs: [...docs].filter(([id, doc]) => id.slice(0, id.lastIndexOf('/')) === path && keep(doc)).map(([, doc]) => ({ data: () => doc })) }); return () => {}; },
+  });
+  const db = { doc: path => ({ set: async doc => { docs.set(path, doc); }, delete: async () => { docs.delete(path); } }), collection: path => query(path) };
+  const visit = id => pageStore({ use: async name => name === 'db' ? db : { id: async () => id } });
+  const setsSeen = async store => { const seen = []; store.subscribe(state => seen.push(...state.sets.map(set => set.id))); await wait(); return seen; };
+  visit('ann').saveSet({ id: 's', writers: [], tasks: [] });
+  await wait();
+  assert.deepEqual([...docs.keys()], ['data/users/ann/lists/sets/s']);
+  assert.deepEqual(await setsSeen(visit('ben')), []);
+  const again = visit('ann');
+  assert.deepEqual(await setsSeen(again), ['s']);
+  again.clear();
+  await wait();
+  assert.equal(docs.size, 0);
 });

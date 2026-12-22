@@ -7,6 +7,8 @@ import Results, { gameNames, saveFile } from './Results.jsx';
 
 const letters = ['A', 'B', 'C', 'D'];
 const top = () => window.scrollTo(0, 0);
+// A loaded set can hold any context. Facts shows all of it, and the lines above the drafts show plain text only.
+const textOnly = value => typeof value === 'string' ? value : null;
 const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 
 const sheet = (x, y, mark, lines = [14, 14, 9]) => <g transform={`translate(${x} ${y})`} key={x}>
@@ -118,7 +120,7 @@ function Play({ set, run, onSave, onReveal, onLeave }) {
   const position = run.votes.length, total = run.rounds.length, round = run.rounds[position];
   const task = round && set.tasks.find(item => item.id === round.task);
   const cards = useMemo(() => task ? round.cards.map(key => cardsFor(set, task).find(card => card.key === key)) : [], [set, task, round]);
-  const reply = task?.context?.evidence?.recipientReply ?? task?.context?.evidence?.questions;
+  const reply = textOnly(task?.context?.evidence?.recipientReply) ?? textOnly(task?.context?.evidence?.questions);
   const marks = useMemo(() => cards.length === 2 ? differences(cards[0].text, cards[1].text) : null, [cards]);
 
   const single = cards.length === 1, many = cards.length > 2;
@@ -182,7 +184,7 @@ function Play({ set, run, onSave, onReveal, onLeave }) {
     {stopping && <div className="game-resume"><div><span>You did {position} of {total} rounds. Revealing the writers ends this game.</span>
       <button className="button" disabled={!position} onClick={onReveal}>Reveal now</button><button className="button" onClick={onLeave}>Save for later</button><button className="text-button" onClick={() => setStopping(false)}>Keep going</button></div></div>}
     <div className="game-task"><h2>{task.title}</h2>
-      {task.context?.recipient && <p className="to"><strong>To:</strong> {task.context.recipient}. {task.context.relationship}</p>}
+      {textOnly(task.context?.recipient) && <p className="to"><strong>To:</strong> {task.context.recipient}. {textOnly(task.context.relationship)}</p>}
       {reply && <blockquote><strong>They wrote:</strong> {reply}</blockquote>}
       {task.instructions && <p>{task.instructions}</p>}
       <details key={position}><summary>{task.context ? 'Facts the writers had' : 'Full prompt'}</summary>{task.context ? <div className="grade-brief"><Facts value={task.context}/></div> : <p className="custom-prompt">{task.prompt}</p>}</details>
