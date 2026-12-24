@@ -53,6 +53,7 @@ export function readSet(text) {
     const drafts = task?.drafts || {};
     const where = 'Task ' + (i + 1);
     if (typeof task?.prompt !== 'string' || !task.prompt.trim()) throw new Error(where + ' has no prompt.');
+    if (typeof drafts === 'string') throw new Error(where + ' needs separate drafts for each writer.');
     if (Object.keys(drafts).length !== labels.length || labels.some(label => !Object.hasOwn(drafts, label))) throw new Error(where + ' has different writers from task 1.');
     const missing = labels.find(label => typeof drafts[label] !== 'string' || !drafts[label].trim());
     if (missing) throw new Error(where + ' has no draft from ' + missing + '.');
