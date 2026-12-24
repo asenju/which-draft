@@ -113,6 +113,15 @@ test('sets survive a save and load, and bad files explain the problem', () => {
   assert.ok(report.votes.every(item => item.shown.includes(item.best)));
 });
 
+test('a short string cannot stand in for drafts from numbered writers', () => {
+  const task = { prompt: 'Write a reply', drafts: { 0: 'Yes', 1: 'No' } };
+  const load = tasks => readSet(JSON.stringify({ tasks }));
+  const invalid = { ...task, drafts: 'OK' };
+  assert.throws(() => load([invalid]), /Task 1.*drafts/);
+  assert.throws(() => load([task, invalid]), /Task 2.*drafts/);
+  assert.deepEqual(load([task]).writers.map(writer => writer.label), ['0', '1']);
+});
+
 test('the 20 sample briefs are complete, share product facts and keep their own word limits', () => {
   const briefs = sampleBriefs(data, extra);
   assert.equal(briefs.length, 20);
